@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnGuard: Wildfire Detection for Cyprus</title>
+    <meta name="description" content="OnGuard is a Global Perspectives project building an early fire detection device to protect Cyprus from wildfires.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.06);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8a8a9a;
+            --text-muted: #55556a;
+            --accent-1: #ff6b35;
+            --accent-2: #f7931a;
+            --accent-3: #ffbe0b;
+            --accent-glow: rgba(255, 107, 53, 0.15);
+            --danger: #ef4444;
+            --glass: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-1) var(--bg-primary);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-1); border-radius: 3px; }
+
+        /* ===== NAVIGATION ===== */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+            backdrop-filter: blur(0px);
+        }
+
+        .nav.scrolled {
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-logo svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+            border-radius: 1px;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover { color: var(--text-primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* Mobile menu */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px;
+            background: none;
+            border: none;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        /* ===== SECTIONS ===== */
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 6rem 2rem;
+        }
+
+        .section-inner {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent-1);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-label::before {
+            content: '';
+            display: block;
+            width: 32px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+            border-radius: 1px;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .section-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        /* ===== COVER LETTER ===== */
+        #cover {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-primary);
+        }
+
+        .cover-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+        }
+
+        .cover-ornament {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+            margin: 0 auto 2.5rem;
+            border-radius: 2px;
+        }
+
+        .cover-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 2.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .cover-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .cover-detail-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.5rem;
+            border-radius: var(--radius-sm);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        .cover-detail-row:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .cover-detail-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-2);
+            white-space: nowrap;
+        }
+
+        .cover-detail-value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .cover-team-names {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .cover-team-names .leader {
+            text-decoration: underline;
+            text-decoration-color: var(--accent-1);
+            text-underline-offset: 4px;
+        }
+
+        .cover-bg-glow {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 107, 53, 0.06) 0%, transparent 60%);
+        }
+
+        /* ===== HERO ===== */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, rgba(255, 107, 53, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(247, 147, 26, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 80%, rgba(255, 190, 11, 0.03) 0%, transparent 40%);
+            animation: heroGlow 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-2%, 1%) scale(1.02); }
+            100% { transform: translate(1%, -1%) scale(1); }
+        }
+
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--accent-1);
+            opacity: 0;
+            animation: particleFloat 8s infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { opacity: 0; transform: translateY(100vh) scale(0); }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.1; }
+            100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            border-radius: 100px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 8px rgba(255, 107, 53, 0); }
+        }
+
+        .hero-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 40%, var(--accent-3) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-secondary);
+            max-width: 550px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.7;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.85rem 2rem;
+            border-radius: 100px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: #fff;
+            box-shadow: 0 4px 24px rgba(255, 107, 53, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(255, 107, 53, 0.35);
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+
+
+        /* ===== THE PROBLEM ===== */
+        #problem {
+            background: var(--bg-primary);
+            position: relative;
+        }
+
+        #problem::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .problem-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fire-ring {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fire-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: var(--accent-1);
+            border-right-color: var(--accent-2);
+            animation: fireRingSpin 6s linear infinite;
+        }
+
+        .fire-ring::after {
+            content: '';
+            position: absolute;
+            inset: 15px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-bottom-color: var(--accent-3);
+            border-left-color: var(--accent-1);
+            animation: fireRingSpin 4s linear infinite reverse;
+        }
+
+        @keyframes fireRingSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .fire-icon-center {
+            font-size: 5rem;
+            z-index: 1;
+            animation: fireFlicker 3s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 30px rgba(255, 107, 53, 0.4));
+        }
+
+        @keyframes fireFlicker {
+            0% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255, 107, 53, 0.3)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 40px rgba(255, 107, 53, 0.5)); }
+            100% { transform: scale(0.98); filter: drop-shadow(0 0 25px rgba(255, 107, 53, 0.35)); }
+        }
+
+        .stat-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2.5rem;
+        }
+
+        .stat-card {
+            padding: 1.25rem;
+            border-radius: var(--radius-sm);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-3px);
+        }
+
+        .stat-card .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* ===== OUR IDEA ===== */
+        #idea {
+            background: var(--bg-secondary);
+        }
+
+        .idea-narrative {
+            margin-top: 2.5rem;
+            max-width: 800px;
+        }
+
+        .idea-narrative p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 1.9;
+            margin-bottom: 1.5rem;
+        }
+
+        .idea-narrative p:last-child {
+            margin-bottom: 0;
+        }
+
+        .idea-narrative strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .idea-narrative .highlight {
+            color: var(--accent-2);
+            font-weight: 600;
+        }
+
+        .idea-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 1.25rem 0;
+        }
+
+        .idea-topic-tag {
+            padding: 0.45rem 1rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .idea-topic-tag.chosen {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.15), rgba(255, 190, 11, 0.1));
+            border-color: rgba(255, 107, 53, 0.3);
+            color: var(--accent-3);
+            font-weight: 600;
+        }
+
+        .idea-solution-box {
+            margin-top: 2rem;
+            padding: 2rem;
+            border-radius: var(--radius);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-left: 3px solid var(--accent-1);
+        }
+
+        .idea-solution-box h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .idea-solution-box p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+        /* ===== PROTOTYPE ===== */
+        #prototype {
+            background: var(--bg-primary);
+            position: relative;
+        }
+
+        .prototype-image-wrapper {
+            margin-top: 3rem;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .prototype-image-wrapper img {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            display: block;
+            padding: 1.5rem;
+        }
+
+        .prototype-versions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .proto-version-info {
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+
+        .proto-version-info:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-3px);
+        }
+
+        .prototype-version {
+            display: inline-flex;
+            padding: 0.3rem 0.8rem;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .version-1 {
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--accent-1);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .version-2 {
+            background: rgba(255, 190, 11, 0.1);
+            color: var(--accent-3);
+            border: 1px solid rgba(255, 190, 11, 0.2);
+        }
+
+        .proto-version-info h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .proto-version-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ===== INSIDE THE DEVICE ===== */
+        #internals {
+            background: var(--bg-secondary);
+        }
+
+        .internals-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .internal-img-card {
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .internal-img-card img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .internal-img-card:hover img {
+            transform: scale(1.03);
+        }
+
+        .internal-img-card .img-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem;
+            background: linear-gradient(to top, rgba(10, 10, 15, 0.95), transparent);
+        }
+
+        .internal-img-card .img-overlay p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .components-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .component-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-sm);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+
+        .component-item:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+        }
+
+        .component-item .comp-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 190, 11, 0.05));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .component-item .comp-text h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.15rem;
+        }
+
+        .component-item .comp-text p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== DEPLOYMENT ===== */
+        #deployment {
+            background: var(--bg-primary);
+        }
+
+        .deployment-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-top: 3rem;
+        }
+
+        .deploy-card {
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            aspect-ratio: 4/5;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .deploy-card:first-child {
+            grid-row: span 2;
+            aspect-ratio: auto;
+        }
+
+        .deploy-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .deploy-card:hover {
+            border-color: rgba(255, 107, 53, 0.3);
+            transform: scale(1.02);
+        }
+
+        .deploy-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .deploy-card .deploy-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.25rem;
+            background: linear-gradient(to top, rgba(10, 10, 15, 0.9), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .deploy-card:hover .deploy-overlay {
+            opacity: 1;
+        }
+
+        .deploy-card .deploy-overlay p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== TEAM ===== */
+        #team {
+            background: var(--bg-secondary);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .team-card {
+            padding: 2rem 1.5rem;
+            border-radius: var(--radius);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 107, 53, 0.2);
+        }
+
+        .team-card:hover::before { transform: scaleX(1); }
+
+        .team-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            margin: 0 auto 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--bg-primary);
+        }
+
+        .avatar-1 { background: linear-gradient(135deg, #ff6b35, #f7931a); }
+        .avatar-2 { background: linear-gradient(135deg, #f7931a, #ffbe0b); }
+        .avatar-3 { background: linear-gradient(135deg, #ffbe0b, #ff6b35); }
+        .avatar-4 { background: linear-gradient(135deg, #ff6b35, #ffbe0b); }
+
+        .team-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .team-role {
+            font-size: 0.8rem;
+            color: var(--accent-2);
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .team-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+            background: var(--bg-primary);
+        }
+
+        .footer-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== SCROLL ANIMATIONS ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ===== SECTION DIVIDER ===== */
+        .section-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+        }
+
+        /* ===== IMAGE PLACEHOLDER (for when images aren't loaded yet) ===== */
+        .img-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* ===== LIGHTBOX ===== */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(20px);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .lightbox.active { display: flex; }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .lightbox-close:hover { background: var(--bg-card-hover); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 968px) {
+            .problem-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .problem-visual { order: -1; }
+            .prototype-versions { grid-template-columns: 1fr; }
+            .internals-grid { grid-template-columns: 1fr; }
+            .deployment-gallery { grid-template-columns: 1fr 1fr; }
+            .deploy-card:first-child { grid-row: span 1; aspect-ratio: 4/5; }
+            .team-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            section { padding: 4rem 1.25rem; }
+            .nav-links { display: none; }
+            .nav-toggle { display: flex; }
+            .deployment-gallery { grid-template-columns: 1fr; }
+            .team-grid { grid-template-columns: 1fr; }
+            .stat-cards { grid-template-columns: 1fr; }
+            .hero-title { font-size: clamp(2.5rem, 10vw, 4rem); }
+            .idea-topics { justify-content: center; }
+        }
+
+        /* ===== MOBILE MENU OVERLAY ===== */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(10, 10, 15, 0.97);
+            backdrop-filter: blur(20px);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .mobile-menu.active { display: flex; }
+
+        .mobile-menu a {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .mobile-menu a:hover {
+            color: var(--accent-1);
+        }
+
+        .mobile-menu-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Progress indicator */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            z-index: 1001;
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="navbar">
+        <a href="#hero" class="nav-logo">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 2C14 2 6 8 6 16C6 20.4183 9.58172 24 14 24C18.4183 24 22 20.4183 22 16C22 8 14 2 14 2Z" fill="url(#logoGrad)" opacity="0.9"/>
+                <path d="M14 8C14 8 10 12 10 16C10 18.2091 11.7909 20 14 20C16.2091 20 18 18.2091 18 16C18 12 14 8 14 8Z" fill="url(#logoGrad2)" opacity="0.7"/>
+                <defs>
+                    <linearGradient id="logoGrad" x1="6" y1="2" x2="22" y2="24"><stop stop-color="#ff6b35"/><stop offset="1" stop-color="#ffbe0b"/></linearGradient>
+                    <linearGradient id="logoGrad2" x1="10" y1="8" x2="18" y2="20"><stop stop-color="#ffbe0b"/><stop offset="1" stop-color="#fff"/></linearGradient>
+                </defs>
+            </svg>
+            OnGuard
+        </a>
+        <ul class="nav-links">
+            <li><a href="#cover">Cover</a></li>
+            <li><a href="#idea">Our Idea</a></li>
+            <li><a href="#problem">The Problem</a></li>
+            <li><a href="#prototype">Prototype</a></li>
+            <li><a href="#internals">Inside</a></li>
+            <li><a href="#deployment">Deployment</a></li>
+            <li><a href="#team">Team</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="mobile-menu-close" id="mobileMenuClose">✕</button>
+        <a href="#cover" class="mobile-link">Cover</a>
+        <a href="#problem" class="mobile-link">The Problem</a>
+        <a href="#idea" class="mobile-link">Our Idea</a>
+        <a href="#problem" class="mobile-link">The Problem</a>
+        <a href="#prototype" class="mobile-link">Prototype</a>
+        <a href="#internals" class="mobile-link">Inside</a>
+        <a href="#deployment" class="mobile-link">Deployment</a>
+        <a href="#team" class="mobile-link">Team</a>
+    </div>
+
+    <!-- ===== COVER LETTER ===== -->
+    <section id="cover">
+        <div class="cover-bg-glow"></div>
+        <div class="cover-content">
+            <div class="cover-ornament"></div>
+            <div class="cover-team-names">
+                NICHOLAS, ADRIAN, MIHAIL, MIKEY
+            </div>
+            <div class="cover-details">
+                <div class="cover-detail-row reveal reveal-delay-1">
+                    <span class="cover-detail-label">Course Name:</span>
+                    <span class="cover-detail-value">IGCSE Global Perspectives 0475</span>
+                </div>
+                <div class="cover-detail-row reveal reveal-delay-2">
+                    <span class="cover-detail-label">Centre Name:</span>
+                    <span class="cover-detail-value">The Heritage Private School, Limassol</span>
+                </div>
+                <div class="cover-detail-row reveal reveal-delay-3">
+                    <span class="cover-detail-label">Centre Number:</span>
+                    <span class="cover-detail-value">CY103</span>
+                </div>
+                <div class="cover-detail-row reveal reveal-delay-4">
+                    <span class="cover-detail-label">Component:</span>
+                    <span class="cover-detail-value">Component 02: Explanation of Research</span>
+                </div>
+            </div>
+            <a href="#idea" class="btn btn-primary">Scroll to Start ↓</a>
+        </div>
+    </section>
+
+    <!-- ===== HERO ===== -->
+    <section id="hero">
+        <div class="hero-bg">
+            <div class="hero-particles" id="particles"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                IGCSE Global Perspectives 0475
+            </div>
+            <h1 class="hero-title">
+                <span class="gradient-text">OnGuard</span><br>
+                Fire Detection
+            </h1>
+            <p class="hero-subtitle">
+                Protecting Cyprus from the threat of wildfires with a simple, smart detection device.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- ===== OUR IDEA ===== -->
+    <section id="idea">
+        <div class="section-inner">
+            <div class="reveal">
+                <span class="section-label">Section 1: Our Idea</span>
+                <h2 class="section-title">How We Got to<br><span class="gradient-text">Wildfires</span></h2>
+            </div>
+            <div class="idea-narrative reveal reveal-delay-1">
+                <p>
+                    For our project, we wanted to pick a problem that really affects everyone in Cyprus. We sat down and brainstormed things like cat overpopulation, homelessness, and road safety, but we kept coming back to the <strong>damage done by summer wildfires</strong>.
+                </p>
+                <div class="idea-topics">
+                    <span class="idea-topic-tag">Cat Overpopulation</span>
+                    <span class="idea-topic-tag">Homelessness</span>
+                    <span class="idea-topic-tag">Road Safety</span>
+                    <span class="idea-topic-tag">Environment</span>
+                    <span class="idea-topic-tag chosen">🔥 Wildfires</span>
+                </div>
+                <p>
+                    Our research showed that early detection is the biggest obstacle in preventing these fires from spreading. Usually, by the time anyone even sees the smoke or reporting it, the fire has already grown way too big for a quick response.
+                </p>
+                <p>
+                    We realized that we needed a way to catch a spark the moment it starts, without needing cell towers or a power grid. This led us to the idea for **OnGuard**, a simple, low-cost system meant to give communities a vital early warning so they can act before it’s too late.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== THE PROBLEM ===== -->
+    <section id="problem">
+        <div class="section-inner">
+            <div class="problem-grid">
+                <div class="reveal">
+                    <span class="section-label">Section 2: The Problem</span>
+                    <h2 class="section-title">The Danger of<br>Wildfires in Cyprus</h2>
+                    <p class="section-desc">
+                        Every year, Cyprus deals with fires that wipe out huge areas of forest, kill wildlife, and put people's homes at risk. Because our island is so dry in the summer, these fires move fast. If we don’t catch them in the first few minutes, they become almost impossible to put out.
+                    </p>
+                    <p class="section-desc" style="margin-top: 1.5rem;">
+                        Our hot, dry summers basically turn the island into a tinderbox, and every fire leads to the loss of trees and natural habitats. People living in villages and rural areas are at the most risk, and catching a fire early is really the only way we can stop it from becoming a disaster.
+                    </p>
+                </div>
+                <div class="problem-visual reveal reveal-delay-2">
+                    <div class="fire-ring">
+                        <div class="fire-icon-center">🔥</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PROTOTYPE ===== -->
+    <section id="prototype">
+        <div class="section-inner">
+            <div class="reveal">
+                <span class="section-label">Section 3: The Prototype</span>
+                <h2 class="section-title">From Concept to<br><span class="gradient-text">Working Device</span></h2>
+                <p class="section-desc">
+                    We iterated through two prototype versions, improving the design, durability, and functionality with each revision.
+                </p>
+            </div>
+            <div class="prototype-image-wrapper reveal reveal-delay-1">
+                <img src="images/v1-v2.png" alt="OnGuard Prototype V1 and V2 side by side comparison">
+            </div>
+            <div class="prototype-versions">
+                <div class="proto-version-info reveal reveal-delay-1">
+                    <span class="prototype-version version-1">Version 1</span>
+                    <h3>Initial Prototype</h3>
+                    <p>The first version featured a smooth 3D-printed PET case with exposed sensor openings for the flame sensor and humidity sensor. It served as our proof of concept to validate that the core detection functionality worked.</p>
+                </div>
+                <div class="proto-version-info reveal reveal-delay-2">
+                    <span class="prototype-version version-2">Version 2</span>
+                    <h3>Improved Design</h3>
+                    <p>V2 introduced a ridged exterior for better durability and heat dissipation, a more compact form factor, improved component layout inside, and LED status indicators on top.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== INSIDE THE DEVICE ===== -->
+    <section id="internals">
+        <div class="section-inner">
+            <div class="reveal">
+                <span class="section-label">Section 4: Inside the Device</span>
+                <h2 class="section-title">Hardware</h2>
+                <p class="section-desc">
+                    This is what's actually inside the box. We used an ESP32 chip because it has built-in Wi-Fi, which handles reading all the sensors and, if it sees fire, it starts a Wi-Fi hotspot so you can see the alert on your phone. The device uses a flame sensor that can detect infrared light from 2 to 3 meters away, along with temp and humidity sensors to catch dangerous conditions before a fire even starts. Everything is wired up on a breadboard and powered by a rechargeable battery, all packed into our custom 3D-printed case made from recyclable PET plastic.
+                </p>
+            </div>
+            <div class="internals-grid">
+                <div class="internal-img-card reveal reveal-delay-1">
+                    <img src="images/internals-1.jpg" alt="Inside view of OnGuard device showing breadboard, battery, and wiring" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="img-placeholder" style="display:none; height:400px;">📷 Place internals-1.jpg in /images folder</div>
+                    <div class="img-overlay">
+                        <p>Everything packed tight: we've got the sensors, breadboard, and battery all wired up.</p>
+                    </div>
+                </div>
+                <div class="internal-img-card reveal reveal-delay-2">
+                    <img src="images/internals-2.jpg" alt="Top-down view inside OnGuard device showing electronic components" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="img-placeholder" style="display:none; height:400px;">📷 Place internals-2.jpg in /images folder</div>
+                    <div class="img-overlay">
+                        <p>A top view showing how we laid out the sensors to make sure they get good readings.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== DEPLOYMENT ===== -->
+    <section id="deployment">
+        <div class="section-inner">
+            <div class="reveal">
+                <span class="section-label">Section 5: In the Field</span>
+                <h2 class="section-title">Testing Out<br><span class="gradient-text">the Device</span></h2>
+                <p class="section-desc">
+                    We took the units outside to see how they handled the real world. We mounted them on trees around school to test the range of the Wi-Fi and how the sensors reacted.
+                </p>
+            </div>
+            <div class="deployment-gallery">
+                <div class="deploy-card reveal reveal-delay-1" onclick="openLightbox(this)">
+                    <img src="images/deployed-1.jpg" alt="OnGuard device mounted on a tree trunk at school campus" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="img-placeholder" style="display:none;">📷 deployed-1.jpg</div>
+                    <div class="deploy-overlay"><p>Device mounted on a tree trunk, ready for monitoring.</p></div>
+                </div>
+                <div class="deploy-card reveal reveal-delay-2" onclick="openLightbox(this)">
+                    <img src="images/deployed-2.jpg" alt="OnGuard device mounted on a tree near a stone wall" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="img-placeholder" style="display:none;">📷 deployed-2.jpg</div>
+                    <div class="deploy-overlay"><p>Testing in a natural environment among trees and vegetation.</p></div>
+                </div>
+                <div class="deploy-card reveal reveal-delay-3" onclick="openLightbox(this)">
+                    <img src="images/deployed-3.jpg" alt="OnGuard device on a tree with school buildings in background" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="img-placeholder" style="display:none;">📷 deployed-3.jpg</div>
+                    <div class="deploy-overlay"><p>Device in position with clear line of sight for fire monitoring.</p></div>
+                </div>
+                <div class="deploy-card reveal reveal-delay-1" onclick="openLightbox(this)">
+                    <img src="images/deployed-4.jpg" alt="Close-up of OnGuard device mounted at base of tree" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="img-placeholder" style="display:none;">📷 deployed-4.jpg</div>
+                    <div class="deploy-overlay"><p>Close-up view showing the compact mounting at tree base.</p></div>
+                </div>
+                <div class="deploy-card reveal reveal-delay-2" onclick="openLightbox(this)">
+                    <img src="images/deployed-5.jpg" alt="OnGuard device deployed on a tree in a vegetated area" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="img-placeholder" style="display:none;">📷 deployed-5.jpg</div>
+                    <div class="deploy-overlay"><p>Deployed in vegetation-heavy area — exactly where early detection matters most.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== THE TEAM ===== -->
+    <section id="team">
+        <div class="section-inner">
+            <div class="reveal">
+                <span class="section-label">Section 6: The Team</span>
+                <h2 class="section-title">Our Team</h2>
+                <p class="section-desc">
+                    It took all of us to get OnGuard working. We each took on different parts of the project, from the electronics and 3D printing to the research and writing, to make sure everything turned out great.
+                </p>
+            </div>
+            <div class="team-grid">
+                <div class="team-card reveal reveal-delay-1">
+                    <div class="team-avatar avatar-1">N</div>
+                    <h3>NICHOLAS</h3>
+                    <div class="team-role">Technology / Hardware</div>
+                    <p class="team-desc">Nicholas helped get the hardware together and focused on the technical side of making the device work.</p>
+                </div>
+                <div class="team-card reveal reveal-delay-2">
+                    <div class="team-avatar avatar-2">A</div>
+                    <h3>ADRIAN</h3>
+                    <div class="team-role">Structure / Innovation</div>
+                    <p class="team-desc">Adrian worked on the structure of the project and came up with some of the main ideas for how to detect fires early.</p>
+                </div>
+                <div class="team-card reveal reveal-delay-3">
+                    <div class="team-avatar avatar-3">M</div>
+                    <h3>MIHAIL</h3>
+                    <div class="team-role">Resources / Info</div>
+                    <p class="team-desc">Mihail did a lot of the research and found the components and information we needed to get the device built.</p>
+                </div>
+                <div class="team-card reveal reveal-delay-4">
+                    <div class="team-avatar avatar-4">M</div>
+                    <h3>MIKEY</h3>
+                    <div class="team-role">Writing / Implementation</div>
+                    <p class="team-desc">Mikey handled the writing and making sure everything on the checklist actually got done on time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <div class="footer-logo">🔥 OnGuard</div>
+        <p class="footer-text">IGCSE Global Perspectives 0475 | The Heritage Private School, Limassol | CY103</p>
+    </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close">✕</button>
+        <img id="lightboxImg" src="" alt="Enlarged photo">
+    </div>
+
+    <script>
+        // ===== PARTICLES =====
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 25; i++) {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDelay = Math.random() * 8 + 's';
+            p.style.animationDuration = (6 + Math.random() * 6) + 's';
+            p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+            particlesContainer.appendChild(p);
+        }
+
+        // ===== SCROLL REVEAL =====
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ===== NAVBAR SCROLL =====
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+
+            // Progress bar
+            const scrollTop = document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = (scrollTop / scrollHeight) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        });
+
+        // ===== MOBILE MENU =====
+        const navToggle = document.getElementById('navToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileMenuClose = document.getElementById('mobileMenuClose');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        navToggle.addEventListener('click', () => mobileMenu.classList.add('active'));
+        mobileMenuClose.addEventListener('click', () => mobileMenu.classList.remove('active'));
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.remove('active'));
+        });
+
+        // ===== LIGHTBOX =====
+        function openLightbox(card) {
+            const img = card.querySelector('img');
+            if (img && img.style.display !== 'none') {
+                document.getElementById('lightboxImg').src = img.src;
+                document.getElementById('lightbox').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // ===== SMOOTH SCROLL FOR NAV LINKS =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
